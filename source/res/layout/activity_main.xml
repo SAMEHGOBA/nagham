@@ -1,0 +1,1015 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl">
+
+    <ViewFlipper
+        android:id="@+id/flipper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- Page 0: home -->
+        <LinearLayout
+            android:id="@+id/page_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/app_title"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="نغم"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF" />
+
+                <ImageButton
+                    android:id="@+id/btn_menu"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_menu"
+                    android:contentDescription="القايمة" />
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:layout_marginTop="4dp">
+
+                <LinearLayout
+                    android:id="@+id/chips"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button style="@style/Chip" android:id="@+id/chip_all" android:text="كل الأغاني" />
+                    <Button style="@style/Chip" android:id="@+id/chip_folders" android:text="المجلدات" />
+                    <Button style="@style/Chip" android:id="@+id/chip_recent" android:text="المضاف حديثًا" />
+                    <Button style="@style/Chip" android:id="@+id/chip_fav" android:text="المفضلة" />
+                    <Button style="@style/Chip" android:id="@+id/chip_most" android:text="الأكثر تشغيلًا" />
+                    <Button style="@style/Chip" android:id="@+id/chip_least" android:text="الأقل تشغيلًا" />
+                    <Button style="@style/Chip" android:id="@+id/chip_playlists" android:text="القوائم" />
+                    <Button style="@style/Chip" android:id="@+id/chip_queue" android:text="الحالية" />
+                    <Button style="@style/Chip" android:id="@+id/chip_album_artist" android:text="فنان الألبوم" />
+                    <Button style="@style/Chip" android:id="@+id/chip_composer" android:text="الملحن" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <EditText
+                android:id="@+id/search"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="دوّر على أغنية أو فنان..."
+                android:textDirection="rtl"
+                android:singleLine="true"
+                android:layout_marginTop="6dp" />
+
+            <TextView
+                android:id="@+id/list_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="6dp"
+                android:textColor="#B0B0C0" />
+
+            <Button
+                android:id="@+id/btn_sort"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="4dp"
+                android:minWidth="0dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:background="@drawable/bg_soft_circle"
+                android:text="⇅ ترتيب"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:includeFontPadding="false"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btn_add_all_pl"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="4dp"
+                android:minWidth="0dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:background="@drawable/bg_soft_circle"
+                android:text="＋ أضف كل أغاني المجلد لقائمة"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:includeFontPadding="false"
+                android:visibility="gone" />
+
+            <ListView
+                android:id="@+id/song_list"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:divider="#333344"
+                android:dividerHeight="1dp" />
+
+            <LinearLayout
+                android:id="@+id/mini_player"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="#1E1E2E"
+                android:padding="8dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/mini_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp" />
+                    <TextView
+                        android:id="@+id/mini_artist"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textColor="#B0B0C0"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/mini_play"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_play"
+                    android:contentDescription="تشغيل" />
+
+                <ImageButton
+                    android:id="@+id/mini_close"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="2dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_close"
+                    android:contentDescription="إغلاق المشغّل" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Page 1: now playing -->
+        <LinearLayout
+            android:id="@+id/page_player"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <!-- header: down arrow · playlist name + position · menu -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:paddingTop="4dp">
+
+                <ImageButton
+                    android:id="@+id/btn_down"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_chevron_down"
+                    android:contentDescription="رجوع" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center">
+
+                    <TextView
+                        android:id="@+id/np_pl_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="قائمة التشغيل"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="#FFFFFF"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
+
+                    <TextView
+                        android:id="@+id/np_pl_pos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text=""
+                        android:textSize="11.5sp"
+                        android:textColor="#E0D2FA"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <ImageButton
+                        android:id="@+id/btn_menu_player"
+                        android:layout_width="42dp"
+                        android:layout_height="44dp"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_menu"
+                        android:contentDescription="قايمة التطبيق" />
+
+                    <ImageButton
+                        android:id="@+id/btn_song_options"
+                        android:layout_width="42dp"
+                        android:layout_height="44dp"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_more_vert"
+                        android:contentDescription="خيارات الأغنية" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- cover: rounded square, colours breathe out from behind it -->
+            <com.instinct.nagham.ArtView
+                android:id="@+id/art"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="2dp" />
+
+            <!-- title · artist · heart -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:layout_marginTop="8dp">
+
+                <ImageButton
+                    android:id="@+id/btn_fav"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_gravity="top"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_heart"
+                    android:contentDescription="مفضلة" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/np_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="اختار أغنية"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:textColor="#FFFFFF"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:ellipsize="end"
+                        android:textDirection="rtl"
+                        android:textAlignment="viewStart"
+                        android:gravity="start" />
+
+                    <TextView
+                        android:id="@+id/np_artist"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="من مكتبتك"
+                        android:textSize="13sp"
+                        android:textColor="#E4D9F7"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:ellipsize="end"
+                        android:textDirection="rtl"
+                        android:textAlignment="viewStart"
+                        android:gravity="start" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/np_meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="70dp"
+                android:paddingEnd="20dp"
+                android:layout_marginTop="2dp"
+                android:text=""
+                android:textSize="13sp"
+                android:textColor="#D6C9EE"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textDirection="rtl"
+                android:textAlignment="viewStart"
+                android:gravity="start" />
+
+            <TextView
+                android:id="@+id/np_lyric"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:textSize="16sp"
+                android:textColor="#F2ECFF"
+                android:maxLines="4"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:textDirection="rtl"
+                android:textAlignment="center"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/np_playlists"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="70dp"
+                android:paddingEnd="20dp"
+                android:textDirection="rtl"
+                android:textAlignment="viewStart"
+                android:gravity="start"
+                android:text=""
+                android:textSize="12sp"
+                android:textColor="#D6C9EE"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:visibility="gone" />
+
+            <!-- wavy progress -->
+            <com.instinct.nagham.WaveProgress
+                android:id="@+id/wave"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="8dp" />
+
+            <LinearLayout
+                android:id="@+id/vol_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_volume"
+                    android:contentDescription="الصوت" />
+
+                <SeekBar
+                    android:id="@+id/vol_bar"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp" />
+
+                <TextView
+                    android:id="@+id/vol_pct"
+                    android:layout_width="44dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="0٪"
+                    android:textSize="12sp"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp">
+
+                <TextView
+                    android:id="@+id/time_total"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0:00"
+                    android:textSize="11sp"
+                    android:textColor="#E4D9F7" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="1dp" />
+
+                <TextView
+                    android:id="@+id/time_cur"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0:00"
+                    android:textSize="11sp"
+                    android:textColor="#E4D9F7" />
+            </LinearLayout>
+
+            <!-- repeat · prev · play/pause · next · shuffle -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:layout_marginTop="6dp">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content">
+
+                    <ImageButton
+                        android:id="@+id/btn_repeat"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_repeat"
+                        android:contentDescription="تكرار" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content">
+
+                    <ImageButton
+                        android:id="@+id/btn_prev"
+                        android:layout_width="54dp"
+                        android:layout_height="54dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_soft_circle"
+                        android:src="@drawable/ic_prev"
+                        android:contentDescription="اللي فات" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1.5"
+                    android:layout_height="wrap_content">
+
+                    <ImageButton
+                        android:id="@+id/btn_play"
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_play_pill"
+                        android:src="@drawable/ic_play_dark"
+                        android:scaleType="centerInside"
+                        android:contentDescription="تشغيل" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content">
+
+                    <ImageButton
+                        android:id="@+id/btn_next"
+                        android:layout_width="54dp"
+                        android:layout_height="54dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_soft_circle"
+                        android:src="@drawable/ic_next"
+                        android:contentDescription="اللي بعده" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content">
+
+                    <ImageButton
+                        android:id="@+id/btn_order"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_shuffle"
+                        android:contentDescription="ترتيب عشوائي" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- speed · ±5s · lyrics · queue -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:layout_marginTop="2dp"
+                android:paddingBottom="10dp">
+
+                <Button
+                    android:id="@+id/btn_speed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minWidth="52dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:background="@drawable/bg_soft_circle"
+                    android:text="1.0x"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
+                    android:includeFontPadding="false" />
+
+                <FrameLayout
+                    android:id="@+id/btn_rew"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="8dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless">
+
+                    <ImageView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_replay5"
+                        android:alpha="0.9" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="5"
+                        android:textSize="9sp"
+                        android:textStyle="bold"
+                        android:textColor="#FFFFFF" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btn_fwd"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless">
+
+                    <ImageView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_forward5"
+                        android:alpha="0.9" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="5"
+                        android:textSize="9sp"
+                        android:textStyle="bold"
+                        android:textColor="#FFFFFF" />
+                </FrameLayout>
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="1dp" />
+
+                <ImageButton
+                    android:id="@+id/btn_add_pl"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_playlist_add"
+                    android:contentDescription="أضف لقائمة تشغيل" />
+
+                <ImageButton
+                    android:id="@+id/btn_lyrics"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_quote"
+                    android:contentDescription="الكلمات" />
+
+                <ImageButton
+                    android:id="@+id/btn_queue"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_queue"
+                    android:contentDescription="قائمة الانتظار" />
+
+                <ImageButton
+                    android:id="@+id/btn_volume"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_volume"
+                    android:contentDescription="مستوى الصوت" />
+            </LinearLayout>
+
+            <!-- lyrics moved to their own page (the quote icon); kept for the code that
+                 still feeds the inline lyric lines -->
+            <LinearLayout
+                android:id="@+id/lyrics_inline"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/lyr_p2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/lyr_prev"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/lyr_cur"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/lyr_next"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/lyr_n2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/lyr_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Page 2: lyrics -->
+        <LinearLayout
+            android:id="@+id/page_lyrics"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <ImageButton
+                    android:id="@+id/btn_back_player"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_back"
+                    android:contentDescription="رجوع" />
+                <TextView
+                    android:id="@+id/lyrics_song"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp" />
+                <ImageButton
+                    android:id="@+id/btn_menu_lyrics"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_menu"
+                    android:contentDescription="القايمة" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:layout_marginTop="6dp">
+                <Button
+                    android:id="@+id/btn_fetch_lyrics"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="بحث أونلاين" />
+                <Button
+                    android:id="@+id/btn_add_lyrics"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="إضافة كلمات" />
+                <Button
+                    android:id="@+id/btn_lyrics_color"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="لون الكلمات" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:layout_marginTop="4dp">
+                <Button
+                    android:id="@+id/btn_translate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ترجمة للعربي" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/lyrics_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="6dp"
+                android:textColor="#B0B0C0"
+                android:textSize="13sp" />
+
+            <ScrollView
+                android:id="@+id/lyrics_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:id="@+id/lyrics_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="10dp" />
+            </ScrollView>
+        </LinearLayout>
+
+    </ViewFlipper>
+
+    <View
+        android:id="@+id/menu_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="#66000000"
+        android:visibility="gone" />
+
+    <!-- navigation drawer: browse tiles + the app menu -->
+    <LinearLayout
+        android:id="@+id/menu_panel"
+        android:layout_width="336dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:layout_gravity="top|start"
+        android:background="#12121C"
+        android:elevation="12dp"
+        android:visibility="gone">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="18dp"
+                android:paddingBottom="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="نغم"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="تصفح مكتبتك"
+                    android:textSize="12.5sp"
+                    android:textColor="#9E9EB8"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="8dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                    <FrameLayout
+                        android:id="@+id/drawer_recent_added"
+                        android:layout_width="match_parent"
+                        android:layout_height="100dp"
+                        android:layout_margin="5dp"
+                        android:background="@drawable/bg_tile"
+                        android:backgroundTint="#C63A12"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="12dp">
+
+                        <TextView style="@style/TileLabel" android:text="اتضافت حديثًا" />
+
+                        <ImageView style="@style/TileIcon" android:src="@drawable/ic_sparkle" />
+                    </FrameLayout>
+                    <FrameLayout
+                        android:id="@+id/drawer_recently_played"
+                        android:layout_width="match_parent"
+                        android:layout_height="100dp"
+                        android:layout_margin="5dp"
+                        android:background="@drawable/bg_tile"
+                        android:backgroundTint="#9B7FD4"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="12dp">
+
+                        <TextView style="@style/TileLabel" android:text="اتشغلت حديثًا" />
+
+                        <ImageView style="@style/TileIcon" android:src="@drawable/ic_replay5" />
+                    </FrameLayout>
+                    <FrameLayout
+                        android:id="@+id/drawer_artists"
+                        android:layout_width="match_parent"
+                        android:layout_height="100dp"
+                        android:layout_margin="5dp"
+                        android:background="@drawable/bg_tile"
+                        android:backgroundTint="#0F8A3D"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="12dp">
+
+                        <TextView style="@style/TileLabel" android:text="الفنانين" />
+
+                        <ImageView style="@style/TileIcon" android:src="@drawable/ic_person" />
+                    </FrameLayout>
+                    <FrameLayout
+                        android:id="@+id/drawer_playlists"
+                        android:layout_width="match_parent"
+                        android:layout_height="100dp"
+                        android:layout_margin="5dp"
+                        android:background="@drawable/bg_tile"
+                        android:backgroundTint="#3D7A8C"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="12dp">
+
+                        <TextView style="@style/TileLabel" android:text="قوائم التشغيل" />
+
+                        <ImageView style="@style/TileIcon" android:src="@drawable/ic_queue" />
+                    </FrameLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                    <FrameLayout
+                        android:id="@+id/drawer_most"
+                        android:layout_width="match_parent"
+                        android:layout_height="100dp"
+                        android:layout_margin="5dp"
+                        android:background="@drawable/bg_tile"
+                        android:backgroundTint="#24356B"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="12dp">
+
+                        <TextView style="@style/TileLabel" android:text="الأكثر تشغيلًا" />
+
+                        <ImageView style="@style/TileIcon" android:src="@drawable/ic_chart" />
+                    </FrameLayout>
+                    <FrameLayout
+                        android:id="@+id/drawer_fav"
+                        android:layout_width="match_parent"
+                        android:layout_height="100dp"
+                        android:layout_margin="5dp"
+                        android:background="@drawable/bg_tile"
+                        android:backgroundTint="#B8681E"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="12dp">
+
+                        <TextView style="@style/TileLabel" android:text="المفضلة" />
+
+                        <ImageView style="@style/TileIcon" android:src="@drawable/ic_heart_filled" />
+                    </FrameLayout>
+                    <FrameLayout
+                        android:id="@+id/drawer_albums"
+                        android:layout_width="match_parent"
+                        android:layout_height="100dp"
+                        android:layout_margin="5dp"
+                        android:background="@drawable/bg_tile"
+                        android:backgroundTint="#D6257C"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="12dp">
+
+                        <TextView style="@style/TileLabel" android:text="الألبومات" />
+
+                        <ImageView style="@style/TileIcon" android:src="@drawable/ic_album" />
+                    </FrameLayout>
+                    <FrameLayout
+                        android:id="@+id/drawer_all"
+                        android:layout_width="match_parent"
+                        android:layout_height="100dp"
+                        android:layout_margin="5dp"
+                        android:background="@drawable/bg_tile"
+                        android:backgroundTint="#7E1F2B"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="12dp">
+
+                        <TextView style="@style/TileLabel" android:text="كل الأغاني" />
+
+                        <ImageView style="@style/TileIcon" android:src="@drawable/ic_music" />
+                    </FrameLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="#2A2A3E" />
+
+                <TextView style="@style/DrawerSection" android:text="التطبيق" />
+
+                <TextView style="@style/MenuItem" android:id="@+id/menu_song_options" android:text="⋮ خيارات الأغنية" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_edit_current" android:text="تعديل الاسم والبيانات" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_add_pl" android:text="أضف لقائمة تشغيل" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_volume" android:text="مستوى الصوت" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_unmatched" android:text="🧩 اللي ما اتلاقاش" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_backup_out" android:text="☁ نسخة احتياطية (درايف أو الجهاز)" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_backup_in" android:text="⬇ استيراد نسخة احتياطية" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_settings" android:text="إعدادات التطبيق" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_folders" android:text="مجلدات الأغاني" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_scan" android:text="فحص الملفات" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_download" android:text="نزّل أغنية من لينك" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_timer" android:text="مؤقت النوم" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_eq" android:text="تعديل الصوت" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_ytm" android:text="فتح يوتيوب ميوزك" />
+                <TextView style="@style/MenuItem" android:id="@+id/menu_exit" android:text="إغلاق المشغّل (وقف وخروج)" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+
+</FrameLayout>

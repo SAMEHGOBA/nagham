@@ -1,0 +1,17 @@
+*.jks
+*.keystore
+*.p12
+*.bks
+*.pem
+*.key
+keystore.properties
+signing.properties
+local.properties
+keystore.env
+*.env
+*.apk
+*.aab
+build/
+.gradle/
+.idea/
+.DS_Store
