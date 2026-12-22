@@ -100,8 +100,9 @@ public class PlayerService extends Service {
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() {
-                // an explicit play command from the system, the media card or a device
-                if (System.currentTimeMillis() - restoredAtMs < 1500) return;  // not right after a restore
+                // a play command can only be honoured once the user has started something:
+                // a restored, paused queue ignores it completely
+                if (restoredPaused) return;
                 if (mp != null && prepared && !mp.isPlaying()) {
                     requestFocus();
                     mp.start();
@@ -177,7 +178,9 @@ public class PlayerService extends Service {
                 }
             }
         });
-        session.setActive(true);
+        // Deliberately NOT activated here. An active session with a prepared-but-paused track
+        // invites the system to send a play command on its own (MIUI/HyperOS does exactly that).
+        // It is activated the moment the user actually starts playback.
         try {
             IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
             registerReceiver(screenOff, f);
@@ -215,6 +218,7 @@ public class PlayerService extends Service {
                 // restoring the last queue never starts playback by itself: Sam opens the app
                 // paused on the last song and presses play himself
                 restoredAtMs = System.currentTimeMillis();
+                restoredPaused = true;
                 startPaused = true;
                 startPausedPos = intent.getIntExtra("pos", 0);
                 if (i >= 0) playIndex(i, false, false);
@@ -261,6 +265,19 @@ public class PlayerService extends Service {
     private List<Song> historyPlaylist;
 
     private long restoredAtMs = 0;
+    private boolean sessionActive = false;
+    private boolean restoredPaused = false;   // a restored queue that nobody has started yet
+
+    private void ensureSessionActive() {
+        if (sessionActive || session == null) return;
+        try { session.setActive(true); sessionActive = true; } catch (Throwable ignored) {}
+    }
+
+    private void deactivateSession() {
+        if (session == null) return;
+        try { session.setActive(false); } catch (Throwable ignored) {}
+        sessionActive = false;
+    }
 
     public void playIndex(int i) { playIndex(i, true, true); }
 
@@ -268,6 +285,7 @@ public class PlayerService extends Service {
 
     private void playIndex(int i, boolean pushHistory, boolean startPlaying) {
         startPaused = !startPlaying;
+        if (startPlaying) restoredPaused = false;
         if (playlist == null || i < 0 || i >= playlist.size()) { startFg(); return; }
         saveCurrentPosition();
         commitPlayed();
@@ -275,7 +293,7 @@ public class PlayerService extends Service {
         if (pushHistory && index >= 0 && index < playlist.size() && index != i) history.push(index);
         index = i;
         prepared = false;
-        requestFocus();
+        if (startPlaying) requestFocus();
         try {
             if (mp != null) mp.release();
             mp = new MediaPlayer();
@@ -302,12 +320,17 @@ public class PlayerService extends Service {
                     if (saved > 1500 && saved < p.getDuration() - 2000) p.seekTo(saved);
                 }
                 boolean startNow = !startPaused;
+                if (!startNow) restoredPaused = true;
                 int restoreSeek = startPaused ? startPausedPos : 0;
                 startPaused = false;
                 startPausedPos = 0;
                 if (restoreSeek > 0) p.seekTo(restoreSeek);
                 if (startNow) {
+                    restoredPaused = false;
+                    ensureSessionActive();
                     p.start();
+                } else {
+                    deactivateSession();
                 }
                 // otherwise the track is loaded and paused at the saved second: only a real
                 // play action (button, notification, media control) starts it
@@ -327,6 +350,7 @@ public class PlayerService extends Service {
 
     public void toggle() {
         restoredAtMs = 0;
+        restoredPaused = false;
         if (mp == null || !prepared) return;
         if (mp.isPlaying()) {
             mp.pause();
@@ -334,6 +358,7 @@ public class PlayerService extends Service {
             armIdleClose();
         } else {
             requestFocus();
+            ensureSessionActive();
             mp.start();
             playingSince = System.currentTimeMillis();
             cancelIdleClose();
@@ -740,6 +765,16 @@ public class PlayerService extends Service {
         if (session == null) return;
         Song s = current();
         long pos = position();
+        if (restoredPaused && !isPlaying()) {
+            // nothing is playing and nobody has asked for playback yet: advertise nothing, so
+            // the system has no playing state to "reconcile" by sending us a play command
+            try {
+                session.setPlaybackState(new PlaybackState.Builder()
+                        .setState(PlaybackState.STATE_NONE, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 0f)
+                        .build());
+            } catch (Throwable ignored) {}
+            return;
+        }
         int st = isPlaying() ? PlaybackState.STATE_PLAYING : (prepared ? PlaybackState.STATE_PAUSED : PlaybackState.STATE_BUFFERING);
         PlaybackState.Builder psb = new PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
@@ -943,7 +978,7 @@ public class PlayerService extends Service {
         } catch (Throwable ignored) {}
         mp = null;
         prepared = false;
-        try { session.setActive(false); } catch (Throwable ignored) {}
+        deactivateSession();
         try { stopForeground(true); } catch (Throwable ignored) {}
         try {
             NotificationManager nm = getSystemService(NotificationManager.class);
