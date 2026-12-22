@@ -113,16 +113,19 @@ public class Updater {
                     boolean newer = relCode > 0 ? relCode > code(ctx) : cmp(ver, vname(ctx)) > 0;
                     sp.edit().putLong("last", System.currentTimeMillis()).apply();
                     if (!newer) {
+                        sp.edit().remove("p_url").remove("p_ver").remove("p_sha").remove("p_size").apply();
                         JSONObject r2 = new JSONObject();
                         r2.put("state", "current");
                         r2.put("version", vname(ctx));
-                        if (manual) send(r2);
+                        send(r2);
                         return;
                     }
                     lastUrl = url;
                     lastVer = ver;
                     lastSize = size;
                     downloaded = false;
+                    sp.edit().putString("p_url", url).putString("p_ver", ver)
+                            .putString("p_sha", lastSha).putLong("p_size", size).apply();
                     JSONObject r3 = new JSONObject();
                     r3.put("state", "new");
                     r3.put("version", ver);
@@ -135,6 +138,32 @@ public class Updater {
                 }
             }
         }).start();
+    }
+
+    /** bring back an update we already found, even if the daily check is throttled */
+    static void restorePending(Context ctx) {
+        try {
+            SharedPreferences sp = ctx.getSharedPreferences(PREFS, 0);
+            String url = sp.getString("p_url", "");
+            String ver = sp.getString("p_ver", "");
+            long size = sp.getLong("p_size", 0);
+            if (url == null || url.isEmpty() || ver.isEmpty()) return;
+            if (cmp(ver, vname(ctx)) <= 0) {
+                sp.edit().remove("p_url").remove("p_ver").remove("p_sha").remove("p_size").apply();
+                return;
+            }
+            lastUrl = url;
+            lastVer = ver;
+            lastSha = sp.getString("p_sha", "");
+            lastSize = size;
+            downloaded = false;
+            JSONObject o = new JSONObject();
+            o.put("state", "new");
+            o.put("version", ver);
+            o.put("size", size);
+            send(o);
+        } catch (Throwable ignored) {
+        }
     }
 
     static void fail(boolean manual) {

@@ -641,9 +641,22 @@ public class MainActivity extends Activity {
 
     private static final String[] UPD_KEYS = {"state", "version", "size"};
 
-    /** the quiet update card: only shown when a newer release exists */
+    /** the quiet update card: floats over whichever page is open, only when a newer release exists */
     private void wireUpdater() {
         Updater.listener = (state, version, size) -> showUpdateState(state, version, size);
+        FrameLayout root = null;
+        try {
+            ViewGroup content = (ViewGroup) findViewById(android.R.id.content);
+            root = (FrameLayout) content.getChildAt(0);
+        } catch (Throwable ignored) {}
+        if (root != null && root.findViewById(R.id.update_card) == null) {
+            View card = getLayoutInflater().inflate(R.layout.view_update_card, root, false);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+            lp.gravity = Gravity.BOTTOM;
+            lp.setMargins(dp(12), 0, dp(12), dp(76));
+            root.addView(card, lp);
+        }
         View now = findViewById(R.id.update_now);
         View later = findViewById(R.id.update_later);
         if (now != null) now.setOnClickListener(v -> Updater.install(this));
@@ -651,7 +664,17 @@ public class MainActivity extends Activity {
             View card = findViewById(R.id.update_card);
             if (card != null) card.setVisibility(View.GONE);
         });
+        Updater.restorePending(this);
         Updater.check(this, false);
+    }
+
+    private boolean manualUpdateCheck = false;
+
+    /** the About entry: ask GitHub right now instead of waiting for the daily check */
+    private void manualUpdateCheck() {
+        manualUpdateCheck = true;
+        Toast.makeText(this, "بندوّر على تحديث...", Toast.LENGTH_SHORT).show();
+        Updater.check(this, true);
     }
 
     private void showUpdateState(String state, String version, long size) {
@@ -662,6 +685,12 @@ public class MainActivity extends Activity {
         if (card == null || title == null || sub == null || now == null) return;
         if ("current".equals(state)) {
             card.setVisibility(View.GONE);
+            if (manualUpdateCheck) {
+                manualUpdateCheck = false;
+                String vn = "";
+                try { vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Throwable ignored) {}
+                Toast.makeText(this, "عندك آخر إصدار — نغم " + vn, Toast.LENGTH_LONG).show();
+            }
             return;
         }
         if ("new".equals(state)) {
@@ -705,6 +734,12 @@ public class MainActivity extends Activity {
         else if ("oldver".equals(state)) why = "الملف اللي نزل أقدم من النسخة اللي عندك.";
         else if ("permfail".equals(state)) why = "مش قادرين نفتح إعدادات التثبيت. افتحها بإيدك من إعدادات الجهاز.";
         else why = "التحديث مشي مش تمام. جرّب تاني بعد شوية.";
+        if (manualUpdateCheck) {
+            manualUpdateCheck = false;
+            Toast.makeText(this, why, Toast.LENGTH_LONG).show();
+            card.setVisibility(View.GONE);
+            return;
+        }
         title.setText("التحديث مشي مش تمام");
         sub.setText(why);
         now.setText("جرّب تاني");
@@ -715,6 +750,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         Updater.onResume(this);
+        Updater.check(this, false);
     }
 
     private void wireBrowseChips() {
@@ -2244,7 +2280,7 @@ public class MainActivity extends Activity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("نغم")
-                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.32\n\n" +
+                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.33\n\n" +
                         "• أقسام: مجلدات، مضاف حديثًا، مفضلة، الأكثر والأقل تشغيلًا، قوائم تشغيل.\n" +
                         "• كلمات متزامنة مع ترجمة عربي.\n" +
                         "• مؤقت نوم، سرعة تشغيل، تكرار، عشوائي، معادل صوت.\n" +
@@ -3336,6 +3372,7 @@ public class MainActivity extends Activity {
         // ---------- about ----------
         stSection(box, "عن التطبيق");
         LinearLayout c7 = stCardBox();
+        stAction(c7, "تحقق من التحديثات", "بيسأل GitHub لو فيه إصدار أحدث", this::manualUpdateCheck);
         stAction(c7, "عن نغم", "الإصدار والتصميم والحقوق", this::showAbout);
         box.addView(c7);
 
