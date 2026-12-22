@@ -99,8 +99,28 @@ public class PlayerService extends Service {
         session = new MediaSession(this, "nagham");
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setCallback(new MediaSession.Callback() {
-            @Override public void onPlay() { toggle(); }
-            @Override public void onPause() { toggle(); }
+            @Override public void onPlay() {
+                // an explicit play command from the system, the media card or a device
+                if (System.currentTimeMillis() - restoredAtMs < 1500) return;  // not right after a restore
+                if (mp != null && prepared && !mp.isPlaying()) {
+                    requestFocus();
+                    mp.start();
+                    playingSince = System.currentTimeMillis();
+                    pushState();
+                    updateNotification();
+                    saveLastState();
+                }
+            }
+
+            @Override public void onPause() {
+                if (mp != null && prepared && mp.isPlaying()) {
+                    mp.pause();
+                    saveCurrentPosition();
+                    saveLastState();
+                    pushState();
+                    updateNotification();
+                }
+            }
             @Override public void onSkipToNext() {
                 if (prefs().getBoolean("nextprev_ffrw", false)) seekBy(ffrwSecs());
                 else next();
@@ -194,9 +214,10 @@ public class PlayerService extends Service {
                 int i = intent.getIntExtra("i", -1);
                 // restoring the last queue never starts playback by itself: Sam opens the app
                 // paused on the last song and presses play himself
+                restoredAtMs = System.currentTimeMillis();
                 startPaused = true;
                 startPausedPos = intent.getIntExtra("pos", 0);
-                if (i >= 0) playIndex(i);
+                if (i >= 0) playIndex(i, false, false);
                 break;
             }
         }
@@ -239,9 +260,14 @@ public class PlayerService extends Service {
     private final java.util.Deque<Integer> history = new java.util.ArrayDeque<>();
     private List<Song> historyPlaylist;
 
-    public void playIndex(int i) { playIndex(i, true); }
+    private long restoredAtMs = 0;
 
-    private void playIndex(int i, boolean pushHistory) {
+    public void playIndex(int i) { playIndex(i, true, true); }
+
+    private void playIndex(int i, boolean pushHistory) { playIndex(i, pushHistory, true); }
+
+    private void playIndex(int i, boolean pushHistory, boolean startPlaying) {
+        startPaused = !startPlaying;
         if (playlist == null || i < 0 || i >= playlist.size()) { startFg(); return; }
         saveCurrentPosition();
         commitPlayed();
@@ -275,13 +301,16 @@ public class PlayerService extends Service {
                     int saved = PositionStore.get(this, playlist.get(index).contentUri);
                     if (saved > 1500 && saved < p.getDuration() - 2000) p.seekTo(saved);
                 }
-                if (startPaused) {
-                    startPaused = false;
-                    if (startPausedPos > 0) p.seekTo(startPausedPos);
-                    // stay paused
-                } else {
+                boolean startNow = !startPaused;
+                int restoreSeek = startPaused ? startPausedPos : 0;
+                startPaused = false;
+                startPausedPos = 0;
+                if (restoreSeek > 0) p.seekTo(restoreSeek);
+                if (startNow) {
                     p.start();
                 }
+                // otherwise the track is loaded and paused at the saved second: only a real
+                // play action (button, notification, media control) starts it
                 pushState();
                 updateNotification();
             });
@@ -297,6 +326,7 @@ public class PlayerService extends Service {
     }
 
     public void toggle() {
+        restoredAtMs = 0;
         if (mp == null || !prepared) return;
         if (mp.isPlaying()) {
             mp.pause();
