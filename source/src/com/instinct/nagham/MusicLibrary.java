@@ -28,7 +28,8 @@ public class MusicLibrary {
                 MediaStore.Audio.Media.ALBUM,
                 MediaStore.Audio.Media.ALBUM_ARTIST,
                 MediaStore.Audio.Media.COMPOSER,
-                MediaStore.Audio.Media.YEAR
+                MediaStore.Audio.Media.YEAR,
+                MediaStore.Audio.Media.ALBUM_ID
         };
         String sel = MediaStore.Audio.Media.IS_MUSIC + " != 0";
         Cursor c = null;
@@ -48,6 +49,7 @@ public class MusicLibrary {
                     s.albumArtist = c.getString(7);
                     s.composer = c.getString(8);
                     try { s.year = c.getInt(9); } catch (Throwable ignored) {}
+                    try { s.albumId = c.getLong(10); } catch (Throwable ignored) {}
                     s.contentUri = ContentUris.withAppendedId(collection, s.id).toString();
                     if (s.title == null || s.title.trim().isEmpty()) continue;
                     if (s.durationMs < 10000) continue; // skip ringtones/short clips
@@ -62,6 +64,21 @@ public class MusicLibrary {
     }
 
     // Load bitrate + embedded album art from the file's tags (lazy, per song).
+    /** album art the system already indexed for this album, if any */
+    private static Bitmap albumArt(Context ctx, long albumId) {
+        try {
+            Uri u = android.content.ContentUris.withAppendedId(
+                    Uri.parse("content://media/external/audio/albumart"), albumId);
+            java.io.InputStream in = ctx.getContentResolver().openInputStream(u);
+            if (in == null) return null;
+            Bitmap b = BitmapFactory.decodeStream(in);
+            try { in.close(); } catch (Throwable ignored) {}
+            return b;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     public static void loadDetails(Context ctx, Song s) {
         MediaMetadataRetriever r = new MediaMetadataRetriever();
         try {
@@ -93,16 +110,6 @@ public class MusicLibrary {
                 }
             }
             byte[] pic = r.getEmbeddedPicture();
-            if (pic == null && ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
-                    .getBoolean("folder_art", true) && s.dataPath != null) {
-                Bitmap fa = FolderArt.load(s.dataPath);
-                if (fa != null) {
-                    s.art = Bitmap.createScaledBitmap(fa, 300, 300, true);
-                    Bitmap f1 = Bitmap.createScaledBitmap(s.art, 1, 1, true);
-                    if (f1 != null) { s.artColor = f1.getPixel(0, 0); f1.recycle(); }
-                    return;
-                }
-            }
             if (pic != null) {
                 Bitmap full = BitmapFactory.decodeByteArray(pic, 0, pic.length);
                 if (full != null) {
@@ -110,6 +117,27 @@ public class MusicLibrary {
                     Bitmap one = Bitmap.createScaledBitmap(s.art, 1, 1, true);
                     if (one != null) { s.artColor = one.getPixel(0, 0); one.recycle(); }
                     if (s.art != full) full.recycle();
+                }
+            }
+            // many local files carry no embedded picture, but the system already has album art
+            if (s.art == null && s.albumId > 0) {
+                Bitmap ab = albumArt(ctx, s.albumId);
+                if (ab != null) {
+                    s.art = Bitmap.createScaledBitmap(ab, 300, 300, true);
+                    Bitmap a1 = Bitmap.createScaledBitmap(s.art, 1, 1, true);
+                    if (a1 != null) { s.artColor = a1.getPixel(0, 0); a1.recycle(); }
+                    if (s.art != ab) ab.recycle();
+                }
+            }
+            // and finally the folder.jpg / cover.jpg / AlbumArt.jpg next to the file
+            if (s.art == null && s.dataPath != null
+                    && ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
+                    .getBoolean("folder_art", true)) {
+                Bitmap fa = FolderArt.load(s.dataPath);
+                if (fa != null) {
+                    s.art = Bitmap.createScaledBitmap(fa, 300, 300, true);
+                    Bitmap f1 = Bitmap.createScaledBitmap(s.art, 1, 1, true);
+                    if (f1 != null) { s.artColor = f1.getPixel(0, 0); f1.recycle(); }
                 }
             }
         } catch (Throwable ignored) {

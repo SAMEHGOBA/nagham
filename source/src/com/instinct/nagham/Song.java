@@ -10,6 +10,7 @@ public class Song {
     public String albumArtist;
     public String composer;
     public int year;
+    public long albumId;
     public long durationMs;
     public String dataPath;   // may be null / inaccessible on Android 10+
     public String contentUri; // content:// uri for playback + metadata

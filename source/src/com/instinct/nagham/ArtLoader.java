@@ -41,4 +41,14 @@ public class ArtLoader {
     public static void forget(String uri) {
         if (uri != null) done.remove(uri);
     }
+
+    /**
+     * A rescan builds brand new Song objects with no art, so the "already tried" memory has to
+     * be dropped too, otherwise every row stays on the placeholder for the rest of the session.
+     */
+    public static void clear() {
+        done.clear();
+        inflight.clear();
+        FolderArt.clear();
+    }
 }

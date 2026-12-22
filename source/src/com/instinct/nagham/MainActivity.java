@@ -2280,7 +2280,7 @@ public class MainActivity extends Activity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("نغم")
-                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.34\n\n" +
+                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.35\n\n" +
                         "• أقسام: مجلدات، مضاف حديثًا، مفضلة، الأكثر والأقل تشغيلًا، قوائم تشغيل.\n" +
                         "• كلمات متزامنة مع ترجمة عربي.\n" +
                         "• مؤقت نوم، سرعة تشغيل، تكرار، عشوائي، معادل صوت.\n" +
@@ -2530,6 +2530,7 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             List<Song> found = MusicLibrary.scan(this);
             runOnUiThread(() -> {
+                ArtLoader.clear();
                 allSongs = found;
                 applyMetaOverrides(allSongs);
                 applyFolderFilter();
@@ -2546,6 +2547,7 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             List<Song> found = MusicLibrary.scan(this);
             runOnUiThread(() -> {
+                ArtLoader.clear();
                 allSongs = found;
                 applyMetaOverrides(allSongs);
                 applyFolderFilter();
