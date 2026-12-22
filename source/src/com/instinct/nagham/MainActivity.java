@@ -99,6 +99,7 @@ public class MainActivity extends Activity {
             svc = ((PlayerService.LocalBinder) b).svc();
             bound = true;
             refreshPlayerUi();
+            if (!landedOnPlayer && svc != null && svc.current() != null) showPlayerPage();
             tryRestoreLast();
             if (pendingViewUri != null) {
                 android.net.Uri u = pendingViewUri;
@@ -118,6 +119,7 @@ public class MainActivity extends Activity {
         npZoom = prefs().getFloat("np_zoom", 0f);
         applyNpZoom();
         wireVolume();
+        wireUpdater();
         if (getIntent() != null && getIntent().getStringExtra("play_uri") != null)
             pendingPlayUri = getIntent().getStringExtra("play_uri");
         applyAppTheme();
@@ -635,6 +637,84 @@ public class MainActivity extends Activity {
         try {
             registerReceiver(volReceiver, new IntentFilter("android.media.VOLUME_CHANGED_ACTION"));
         } catch (Throwable ignored) {}
+    }
+
+    private static final String[] UPD_KEYS = {"state", "version", "size"};
+
+    /** the quiet update card: only shown when a newer release exists */
+    private void wireUpdater() {
+        Updater.listener = (state, version, size) -> showUpdateState(state, version, size);
+        View now = findViewById(R.id.update_now);
+        View later = findViewById(R.id.update_later);
+        if (now != null) now.setOnClickListener(v -> Updater.install(this));
+        if (later != null) later.setOnClickListener(v -> {
+            View card = findViewById(R.id.update_card);
+            if (card != null) card.setVisibility(View.GONE);
+        });
+        Updater.check(this, false);
+    }
+
+    private void showUpdateState(String state, String version, long size) {
+        View card = findViewById(R.id.update_card);
+        TextView title = findViewById(R.id.update_title);
+        TextView sub = findViewById(R.id.update_sub);
+        Button now = findViewById(R.id.update_now);
+        if (card == null || title == null || sub == null || now == null) return;
+        if ("current".equals(state)) {
+            card.setVisibility(View.GONE);
+            return;
+        }
+        if ("new".equals(state)) {
+            title.setText("تحديث جديد متاح — نغم " + version);
+            String mb = size > 0 ? String.format(java.util.Locale.US, "%.1f", size / 1048576.0) : "";
+            sub.setText("إصدار أحدث من اللي عندك" + (mb.isEmpty() ? "" : " (" + mb + " ميجا)") + ". نزّله وثبّته من هنا.");
+            now.setText("نزّل وثبّت");
+            now.setEnabled(true);
+            card.setVisibility(View.VISIBLE);
+            return;
+        }
+        if ("downloading".equals(state)) {
+            sub.setText("بينزّل التحديث... استنى شوية.");
+            now.setText("بينزّل");
+            now.setEnabled(false);
+            card.setVisibility(View.VISIBLE);
+            return;
+        }
+        if ("ready".equals(state) || "resume".equals(state)) {
+            sub.setText("نزّل تمام. بيفتح مثبّت أندرويد دلوقتي.");
+            now.setText("تثبيت");
+            now.setEnabled(true);
+            card.setVisibility(View.VISIBLE);
+            return;
+        }
+        if ("perm".equals(state)) {
+            sub.setText("اسمح لنغم بتثبيت التطبيقات من الإعدادات اللي فتحت، وأول ما ترجع هيكمّل لوحده.");
+            now.setText("فتح الإعدادات");
+            now.setEnabled(true);
+            card.setVisibility(View.VISIBLE);
+            return;
+        }
+        if ("busy".equals(state)) {
+            sub.setText("فيه تنزيل شغّال بالفعل.");
+            return;
+        }
+        String why;
+        if ("badhash".equals(state)) why = "الملف اللي نزل مش مطابق للبصمة، مسحناه. جرّب تاني.";
+        else if ("badsig".equals(state)) why = "توقيع الملف مختلف عن توقيع نغم، مش هنثبّته.";
+        else if ("badpkg".equals(state)) why = "الملف ده مش نسخة نغم صالحة.";
+        else if ("oldver".equals(state)) why = "الملف اللي نزل أقدم من النسخة اللي عندك.";
+        else if ("permfail".equals(state)) why = "مش قادرين نفتح إعدادات التثبيت. افتحها بإيدك من إعدادات الجهاز.";
+        else why = "التحديث مشي مش تمام. جرّب تاني بعد شوية.";
+        title.setText("التحديث مشي مش تمام");
+        sub.setText(why);
+        now.setText("جرّب تاني");
+        now.setEnabled(true);
+        card.setVisibility(View.VISIBLE);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        Updater.onResume(this);
     }
 
     private void wireBrowseChips() {
@@ -1724,6 +1804,15 @@ public class MainActivity extends Activity {
         h.postDelayed(this::refreshPlayerUi, 400);
     }
 
+    private boolean landedOnPlayer = false;
+
+    /** open the app straight on the player page (setting-free: Sam asked for it) */
+    private void showPlayerPage() {
+        ViewFlipper f = findViewById(R.id.flipper);
+        if (f != null && f.getDisplayedChild() != 1) f.setDisplayedChild(1);
+        landedOnPlayer = true;
+    }
+
     private void tryRestoreLast() {
         if (restored || !bound || svc == null || svc.current() != null) return;
         restored = true;
@@ -1741,6 +1830,7 @@ public class MainActivity extends Activity {
                 .putExtra("i", idx)
                 .putExtra("pos", LibraryStore.getLastPos(this));
         startServiceCompat(i);
+        showPlayerPage();
         h.postDelayed(this::refreshPlayerUi, 600);
     }
 
@@ -2136,7 +2226,7 @@ public class MainActivity extends Activity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("نغم")
-                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.29\n\n" +
+                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.31\n\n" +
                         "• أقسام: مجلدات، مضاف حديثًا، مفضلة، الأكثر والأقل تشغيلًا، قوائم تشغيل.\n" +
                         "• كلمات متزامنة مع ترجمة عربي.\n" +
                         "• مؤقت نوم، سرعة تشغيل، تكرار، عشوائي، معادل صوت.\n" +
@@ -2867,7 +2957,7 @@ public class MainActivity extends Activity {
         TextView curTv = findViewById(R.id.lyr_cur);
         if (!cur.equals(curTv.getText().toString()))
             setInlineLines(lineAt(idx - 2), lineAt(idx - 1), cur, lineAt(idx + 1), lineAt(idx + 2));
-        curTv.setTextColor(prefs().getInt("lyrics_highlight", 0xFF7C4DFF));
+        curTv.setTextColor(prefs().getInt("lyrics_highlight", 0xFFB9A6FF));
     }
 
     // ---------- lyrics page ----------
@@ -3001,7 +3091,7 @@ public class MainActivity extends Activity {
         int idx = LyricsStore.activeLine(lyrics, posMs);
         if (idx == lyricsActiveIdx) return;
         int base = prefs().getInt("lyrics_color", 0xFFFFFFFF);
-        int highlight = prefs().getInt("lyrics_highlight", 0xFF7C4DFF);
+        int highlight = prefs().getInt("lyrics_highlight", 0xFFB9A6FF);
         for (int i = 0; i < lyricViews.size(); i++) {
             TextView tv = lyricViews.get(i);
             TextView trv = i < lyricTransViews.size() ? lyricTransViews.get(i) : null;

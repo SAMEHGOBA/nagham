@@ -1,4 +1,19 @@
-نغم (com.instinct.nagham) - source only
+Nagham (نغم) - offline Android music player
+package: com.instinct.nagham
+version: 2.31 (versionCode 42)
+signing cert SHA-256: 3269a0308e40a58bcf106c348d2254ff470926cab2153690d0e23ba2dd9601b2
 
-This archive is source only. It contains no keystore, no signing key and no password.
-Signing material is kept outside the repository.
+This archive contains SOURCE ONLY. No keystore, no signing password.
+
+Build (no Gradle needed; plain javac + d8 + aapt2 from build-tools 34.0.0, JDK 17):
+  1. export JAVA_HOME=<jdk17>; export PATH=$JAVA_HOME/bin:<build-tools>/34.0.0:$PATH
+  2. export ANDROID_JAR=<platforms>/android-34/android.jar
+  3. export KS_FILE=/path/to/your.keystore KS_PASS=<your pass> KS_ALIAS=<your alias>
+  4. ./build.sh    -> build/nagham-signed.apk
+
+To install over an existing Nagham install you must sign with the same key as the
+cert SHA-256 above; a different key cannot update in place.
+
+The in-app updater reads the public release feed of github.com/SAMEHGOBA/nagham
+and installs only an APK whose package name, signing certificate, versionCode and
+SHA-256 all match what it expects.
