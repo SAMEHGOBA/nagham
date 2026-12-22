@@ -201,7 +201,9 @@ public class PlayerService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent == null || intent.getAction() == null) return START_STICKY;
+        // nothing may bring this service back on its own: a resurrected service with a stale
+        // state is exactly where a system play command lands
+        if (intent == null || intent.getAction() == null) return START_NOT_STICKY;
         switch (intent.getAction()) {
             case A_PLAY_INDEX: {
                 int i = intent.getIntExtra("i", -1);
@@ -215,17 +217,24 @@ public class PlayerService extends Service {
             case A_QUIT: quit(); break;
             case A_RESTORE: {
                 int i = intent.getIntExtra("i", -1);
-                // restoring the last queue never starts playback by itself: Sam opens the app
-                // paused on the last song and presses play himself
-                restoredAtMs = System.currentTimeMillis();
+                // Restore the queue and the saved second WITHOUT creating a MediaPlayer and
+                // without a media session. Nothing exists that could be started by anyone:
+                // playback begins only when the user taps play, and only then is a player built.
+                if (playlist == null || playlist.isEmpty()) { startFg(); break; }
+                if (i >= 0 && i < playlist.size()) index = i;
+                restorePos = Math.max(0, intent.getIntExtra("pos", 0));
                 restoredPaused = true;
-                startPaused = true;
-                startPausedPos = intent.getIntExtra("pos", 0);
-                if (i >= 0) playIndex(i, false, false);
+                restoredAtMs = System.currentTimeMillis();
+                prepared = false;
+                if (mp != null) { try { mp.release(); } catch (Throwable ignored) {} mp = null; }
+                pushState();
+                updateNotification();
+                saveLastState();
+                startFg();
                 break;
             }
         }
-        return START_STICKY;
+        return START_NOT_STICKY;
     }
 
     private void requestFocus() {
@@ -265,6 +274,7 @@ public class PlayerService extends Service {
     private List<Song> historyPlaylist;
 
     private long restoredAtMs = 0;
+    private int restorePos = 0;   // saved second of a restored, not-yet-started track
     private boolean sessionActive = false;
     private boolean restoredPaused = false;   // a restored queue that nobody has started yet
 
@@ -285,7 +295,11 @@ public class PlayerService extends Service {
 
     private void playIndex(int i, boolean pushHistory, boolean startPlaying) {
         startPaused = !startPlaying;
-        if (startPlaying) restoredPaused = false;
+        if (startPlaying) {
+            // a song the user picked starts from its own beginning, not from a restored second
+            restoredPaused = false;
+            restorePos = 0;
+        }
         if (playlist == null || i < 0 || i >= playlist.size()) { startFg(); return; }
         saveCurrentPosition();
         commitPlayed();
@@ -321,7 +335,8 @@ public class PlayerService extends Service {
                 }
                 boolean startNow = !startPaused;
                 if (!startNow) restoredPaused = true;
-                int restoreSeek = startPaused ? startPausedPos : 0;
+                int restoreSeek = restorePos > 0 ? restorePos : (startPaused ? startPausedPos : 0);
+                restorePos = 0;
                 startPaused = false;
                 startPausedPos = 0;
                 if (restoreSeek > 0) p.seekTo(restoreSeek);
@@ -351,7 +366,11 @@ public class PlayerService extends Service {
     public void toggle() {
         restoredAtMs = 0;
         restoredPaused = false;
-        if (mp == null || !prepared) return;
+        if (mp == null || !prepared) {
+            // a restored queue has no player yet: build it now, because the user asked
+            if (playlist != null && index >= 0 && index < playlist.size()) playIndex(index, false, true);
+            return;
+        }
         if (mp.isPlaying()) {
             mp.pause();
             saveCurrentPosition();
@@ -667,6 +686,7 @@ public class PlayerService extends Service {
 
     public void seekTo(int ms) {
         if (mp != null && prepared) { mp.seekTo(ms); pushState(); }
+        else { restorePos = Math.max(0, ms); pushState(); }
         saveLastState();
     }
 
@@ -675,11 +695,18 @@ public class PlayerService extends Service {
     }
 
     public int position() {
-        try { return (mp != null && prepared) ? mp.getCurrentPosition() : 0; } catch (Throwable t) { return 0; }
+        try {
+            if (mp != null && prepared) return mp.getCurrentPosition();
+            return restorePos > 0 ? restorePos : 0;
+        } catch (Throwable t) { return 0; }
     }
 
     public int duration() {
-        try { return (mp != null && prepared) ? mp.getDuration() : 0; } catch (Throwable t) { return 0; }
+        try {
+            if (mp != null && prepared) return mp.getDuration();
+            Song s = current();
+            return s != null ? (int) s.durationMs : 0;
+        } catch (Throwable t) { return 0; }
     }
 
     public Song current() {
