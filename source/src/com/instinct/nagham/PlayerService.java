@@ -192,7 +192,9 @@ public class PlayerService extends Service {
             case A_QUIT: quit(); break;
             case A_RESTORE: {
                 int i = intent.getIntExtra("i", -1);
-                startPaused = !prefs().getBoolean("start_on_launch", false);
+                // restoring the last queue never starts playback by itself: Sam opens the app
+                // paused on the last song and presses play himself
+                startPaused = true;
                 startPausedPos = intent.getIntExtra("pos", 0);
                 if (i >= 0) playIndex(i);
                 break;

@@ -2280,7 +2280,7 @@ public class MainActivity extends Activity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("نغم")
-                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.33\n\n" +
+                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.34\n\n" +
                         "• أقسام: مجلدات، مضاف حديثًا، مفضلة، الأكثر والأقل تشغيلًا، قوائم تشغيل.\n" +
                         "• كلمات متزامنة مع ترجمة عربي.\n" +
                         "• مؤقت نوم، سرعة تشغيل، تكرار، عشوائي، معادل صوت.\n" +
@@ -3277,7 +3277,6 @@ public class MainActivity extends Activity {
         // ---------- playback ----------
         stSection(box, "التشغيل");
         LinearLayout c1 = stCardBox();
-        stSwitch(c1, "ابدأ التشغيل عند فتح التطبيق", "يكمّل آخر قائمة كنت شغّال عليها", "start_on_launch", false);
         stSwitch(c1, "تذكّر آخر موضع في كل أغنية", "لما ترجع للأغنية تكمّل من نفس المكان", "remember_position", true);
         stNumber(c1, "المدة اللي تتحسب «اتشغلت»", "الأغنية متتحسبش في الأكثر تشغيلًا قبل المدة دي", "min_play_secs", 20, 0, 180, "ثانية");
         stChoice(c1, "إغلاق التطبيق تلقائيًا لو مفيش تشغيل",
@@ -3291,6 +3290,7 @@ public class MainActivity extends Activity {
         stSwitch(c1, "اسمح لتطبيقات وأجهزة تانية تتحكم", "تتحكم في التكرار والخلط والمفضلة من بره نغم", "external_control", false);
         stSwitch(c1, "اقفل التطبيق لما يتشال من التطبيقات المفتوحة",
                 "لو سحبت نغم من قائمة التطبيقات، التشغيل يقف", "stop_on_swipe_away", false);
+        stNote(c1, "الفتح على آخر أغنية", "نغم بيفتح على آخر أغنية واقف، ومش بيشغّل لوحده — انت اللي بتدوس تشغيل");
         stNote(c1, "التشغيل في الخلفية", "شغّال دايمًا في نغم: الإشعار بيفضل موجود والتشغيل بيكمل بره التطبيق");
         box.addView(c1);
 
