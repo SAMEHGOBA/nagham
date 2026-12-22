@@ -1813,18 +1813,36 @@ public class MainActivity extends Activity {
         landedOnPlayer = true;
     }
 
+    /**
+     * Restores the last queue from storage. Works on a cold start too: it reads the saved
+     * state first and only then starts the player service, so nothing here waits on a
+     * service that is not running yet (force-close, reboot).
+     */
     private void tryRestoreLast() {
-        if (restored || !bound || svc == null || svc.current() != null) return;
+        if (restored || allSongs.isEmpty()) return;
+        if (svc != null && svc.current() != null) {
+            // the service is alive and already playing: never clobber it, just land on the player
+            restored = true;
+            showPlayerPage();
+            return;
+        }
         restored = true;
         List<String> uris = LibraryStore.getLastUris(this);
-        if (uris == null || allSongs.isEmpty()) return;
+        if (uris == null) return;
+        int savedIdx = LibraryStore.getLastIndex(this);
         List<Song> pl = new ArrayList<>();
-        for (String u : uris) {
-            Song s = findByUri(u);
-            if (s != null) pl.add(s);
+        int idx = 0;
+        for (int k = 0; k < uris.size(); k++) {
+            Song s = findByUri(uris.get(k));
+            if (s == null) {
+                if (k < savedIdx) idx--;
+                continue;
+            }
+            pl.add(s);
         }
         if (pl.isEmpty()) return;
-        int idx = Math.min(LibraryStore.getLastIndex(this), pl.size() - 1);
+        if (idx < 0) idx = 0;
+        if (idx >= pl.size()) idx = pl.size() - 1;
         PlayerService.playlist = pl;
         Intent i = new Intent(this, PlayerService.class).setAction(PlayerService.A_RESTORE)
                 .putExtra("i", idx)
@@ -2226,7 +2244,7 @@ public class MainActivity extends Activity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("نغم")
-                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.31\n\n" +
+                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.32\n\n" +
                         "• أقسام: مجلدات، مضاف حديثًا، مفضلة، الأكثر والأقل تشغيلًا، قوائم تشغيل.\n" +
                         "• كلمات متزامنة مع ترجمة عربي.\n" +
                         "• مؤقت نوم، سرعة تشغيل، تكرار، عشوائي، معادل صوت.\n" +

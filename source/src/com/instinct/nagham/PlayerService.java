@@ -95,6 +95,7 @@ public class PlayerService extends Service {
             try { nm.deleteNotificationChannel("playback_v1"); } catch (Throwable ignored) {}
         }
         try { am.registerAudioDeviceCallback(deviceCallback, fxHandler); } catch (Throwable ignored) {}
+        fxHandler.postDelayed(stateSaver, 5000);
         session = new MediaSession(this, "nagham");
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setCallback(new MediaSession.Callback() {
@@ -289,6 +290,7 @@ public class PlayerService extends Service {
         }
         pushState();
         updateNotification();
+        saveLastState();
         startFg();
     }
 
@@ -306,6 +308,7 @@ public class PlayerService extends Service {
         }
         pushState();
         updateNotification();
+        saveLastState();
     }
 
     /** double / triple / four-plus presses on the headset button */
@@ -407,6 +410,7 @@ public class PlayerService extends Service {
 
     @Override public void onTaskRemoved(Intent rootIntent) {
         saveCurrentPosition();
+        saveLastState();
         commitPlayed();
         if (prefs().getBoolean("stop_on_swipe_away", false)) { quit(); return; }
         super.onTaskRemoved(rootIntent);
@@ -414,6 +418,7 @@ public class PlayerService extends Service {
 
     private void onCompletion() {
         commitPlayed();
+        saveLastState();
         if (stopAfterCurrent) {
             stopAfterCurrent = false;
             try {
@@ -605,6 +610,7 @@ public class PlayerService extends Service {
 
     public void seekTo(int ms) {
         if (mp != null && prepared) { mp.seekTo(ms); pushState(); }
+        saveLastState();
     }
 
     public boolean isPlaying() {
@@ -625,6 +631,21 @@ public class PlayerService extends Service {
     }
 
     private long playingSince = 0;
+
+    /** write the queue, the index and the exact position the moment they change */
+    private void saveLastState() {
+        try {
+            if (playlist == null || playlist.isEmpty() || index < 0 || index >= playlist.size()) return;
+            LibraryStore.saveLast(this, playlist, index, position());
+        } catch (Throwable ignored) {}
+    }
+
+    private final Runnable stateSaver = new Runnable() {
+        @Override public void run() {
+            if (isPlaying()) saveLastState();
+            fxHandler.postDelayed(this, 5000);
+        }
+    };
 
     private void saveCurrentPosition() {
         if (!prefs().getBoolean("remember_position", true)) return;
@@ -879,6 +900,7 @@ public class PlayerService extends Service {
     // explicit X from the notification / lock screen: stop playback and shut the service down
     public void quit() {
         saveCurrentPosition();
+        saveLastState();
         commitPlayed();
         cancelIdleClose();
         try {

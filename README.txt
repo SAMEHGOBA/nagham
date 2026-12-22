@@ -1,6 +1,6 @@
 Nagham (نغم) - offline Android music player
 package: com.instinct.nagham
-version: 2.31 (versionCode 42)
+version: 2.32 (versionCode 43)
 signing cert SHA-256: 3269a0308e40a58bcf106c348d2254ff470926cab2153690d0e23ba2dd9601b2
 
 This archive contains SOURCE ONLY. No keystore, no signing password.
