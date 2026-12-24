@@ -119,6 +119,7 @@ public class MainActivity extends Activity {
         npZoom = prefs().getFloat("np_zoom", 0f);
         applyNpZoom();
         wireVolume();
+        wireZoomButton();
         wireUpdater();
         if (getIntent() != null && getIntent().getStringExtra("play_uri") != null)
             pendingPlayUri = getIntent().getStringExtra("play_uri");
@@ -594,8 +595,11 @@ public class MainActivity extends Activity {
     }
 
     private void updateVolLabel() {
+        String p = volPercent() + "٪";
         TextView pct = findViewById(R.id.vol_pct);
-        if (pct != null) pct.setText(volPercent() + "٪");
+        if (pct != null) pct.setText(p);
+        Button btn = findViewById(R.id.btn_volume);
+        if (btn != null) btn.setText(p);
     }
 
     /** the fader: press it to see the level, drag it to change it */
@@ -603,7 +607,7 @@ public class MainActivity extends Activity {
         amgr = (AudioManager) getSystemService(AUDIO_SERVICE);
         final SeekBar bar = findViewById(R.id.vol_bar);
         final View row = findViewById(R.id.vol_row);
-        final ImageButton btn = findViewById(R.id.btn_volume);
+        final Button btn = findViewById(R.id.btn_volume);
         if (amgr == null || bar == null || row == null || btn == null) return;
         bar.setMax(amgr.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
         bar.setProgress(amgr.getStreamVolume(AudioManager.STREAM_MUSIC));
@@ -621,6 +625,9 @@ public class MainActivity extends Activity {
         btn.setOnClickListener(v -> {
             boolean show = row.getVisibility() != View.VISIBLE;
             row.setVisibility(show ? View.VISIBLE : View.GONE);
+            // the fader shows the level itself: hide the pill while it is open so the same
+            // number is not on screen twice (INVISIBLE keeps the toolbar spacing steady)
+            btn.setVisibility(show ? View.INVISIBLE : View.VISIBLE);
             if (show) {
                 bar.setProgress(amgr.getStreamVolume(AudioManager.STREAM_MUSIC));
                 updateVolLabel();
@@ -797,6 +804,39 @@ public class MainActivity extends Activity {
     }
 
     private float npZoom = 0f;
+    private android.animation.ValueAnimator zoomAnim;
+
+    /** smooth zoom: the cover shrinks and rises while the words grow */
+    private void animateNpZoom(final float target) {
+        if (zoomAnim != null) zoomAnim.cancel();
+        final float from = npZoom;
+        if (Math.abs(target - from) < 0.01f) return;
+        zoomAnim = android.animation.ValueAnimator.ofFloat(from, target);
+        zoomAnim.setDuration(220);
+        zoomAnim.addUpdateListener(a -> {
+            npZoom = (float) a.getAnimatedValue();
+            applyNpZoom();
+        });
+        zoomAnim.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator animation) {
+                npZoom = target;
+                applyNpZoom();
+                prefs().edit().putFloat("np_zoom", npZoom).apply();
+            }
+        });
+        zoomAnim.start();
+    }
+
+    private void wireZoomButton() {
+        Button z = findViewById(R.id.btn_zoom);
+        if (z == null) return;
+        z.setOnClickListener(v -> {
+            float next = npZoom < 0.25f ? 0.55f : (npZoom < 0.8f ? 1f : 0f);
+            animateNpZoom(next);
+            Toast.makeText(this, next == 0f ? "حجم عادي" : (next < 0.8f ? "كلمات أكبر" : "أكبر حجم للكلمات"),
+                    Toast.LENGTH_SHORT).show();
+        });
+    }
 
     /** pinch on the player page: the cover rises and shrinks while the words grow */
     private void applyNpZoom() {
@@ -812,10 +852,15 @@ public class MainActivity extends Activity {
         }
         if (lyr != null) {
             lyr.setTextSize(16f + 10f * npZoom);
-            lyr.setMaxLines(npZoom > 0.4f ? 6 : 4);
+            lyr.setMaxLines(npZoom > 0.4f ? 5 : 4);
         }
         if (meta != null) meta.setTextSize(13f + 3f * npZoom);
-        if (pls != null) pls.setTextSize(12f + 2f * npZoom);
+        if (pls != null) {
+            pls.setTextSize(12f + 2f * npZoom);
+            // at the biggest sizes the playlists line gives its room to the words
+            if (npZoom > 0.55f) pls.setVisibility(View.GONE);
+            else if (pls.getText() != null && pls.getText().length() > 0) pls.setVisibility(View.VISIBLE);
+        }
     }
 
     /** swipe up on the player page = next song, swipe down = previous song */
@@ -1866,8 +1911,9 @@ public class MainActivity extends Activity {
         List<String> uris = LibraryStore.getLastUris(this);
         if (uris == null) return;
         int savedIdx = LibraryStore.getLastIndex(this);
+        String savedUri = LibraryStore.getLastUri(this);
         List<Song> pl = new ArrayList<>();
-        int idx = 0;
+        int idx = savedIdx;                      // start from the saved position, not from zero
         for (int k = 0; k < uris.size(); k++) {
             Song s = findByUri(uris.get(k));
             if (s == null) {
@@ -1877,12 +1923,22 @@ public class MainActivity extends Activity {
             pl.add(s);
         }
         if (pl.isEmpty()) return;
+        // the song itself is the reliable anchor: if it is still in the queue, land on it
+        int pos = LibraryStore.getLastPos(this);
+        if (savedUri != null && !savedUri.isEmpty()) {
+            int at = -1;
+            for (int k = 0; k < pl.size(); k++) {
+                if (savedUri.equals(pl.get(k).contentUri)) { at = k; break; }
+            }
+            if (at >= 0) idx = at;
+            else pos = 0;                        // that song is gone: do not apply its second to another one
+        }
         if (idx < 0) idx = 0;
         if (idx >= pl.size()) idx = pl.size() - 1;
         PlayerService.playlist = pl;
         Intent i = new Intent(this, PlayerService.class).setAction(PlayerService.A_RESTORE)
                 .putExtra("i", idx)
-                .putExtra("pos", LibraryStore.getLastPos(this));
+                .putExtra("pos", pos);
         startServiceCompat(i);
         showPlayerPage();
         h.postDelayed(this::refreshPlayerUi, 600);
@@ -2031,7 +2087,7 @@ public class MainActivity extends Activity {
         }
         tv.setText(sb.toString());
         tv.setTextColor(0xFFD6C9EE);
-        tv.setVisibility(View.VISIBLE);
+        tv.setVisibility(npZoom > 0.55f ? View.GONE : View.VISIBLE);
     }
 
     private void showAddToPlaylist() {
@@ -2280,7 +2336,7 @@ public class MainActivity extends Activity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("نغم")
-                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.38\n\n" +
+                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.41\n\n" +
                         "• أقسام: مجلدات، مضاف حديثًا، مفضلة، الأكثر والأقل تشغيلًا، قوائم تشغيل.\n" +
                         "• كلمات متزامنة مع ترجمة عربي.\n" +
                         "• مؤقت نوم، سرعة تشغيل، تكرار، عشوائي، معادل صوت.\n" +

@@ -248,6 +248,20 @@
                         android:background="?android:attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/ic_more_vert"
                         android:contentDescription="خيارات الأغنية" />
+                    <Button
+                        android:id="@+id/btn_zoom"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="9dp"
+                        android:paddingEnd="9dp"
+                        android:background="@drawable/bg_soft_circle"
+                        android:text="Aa"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:includeFontPadding="false"
+                        android:contentDescription="تكبير الكلمات" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -630,13 +644,22 @@
                     android:src="@drawable/ic_queue"
                     android:contentDescription="قائمة الانتظار" />
 
-                <ImageButton
+                <Button
                     android:id="@+id/btn_volume"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="?android:attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/ic_volume"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:minWidth="0dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:background="@drawable/bg_soft_circle"
+                    android:drawableStart="@drawable/ic_volume"
+                    android:drawablePadding="4dp"
+                    android:text="٪"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:includeFontPadding="false"
                     android:contentDescription="مستوى الصوت" />
+
             </LinearLayout>
 
             <!-- lyrics moved to their own page (the quote icon); kept for the code that

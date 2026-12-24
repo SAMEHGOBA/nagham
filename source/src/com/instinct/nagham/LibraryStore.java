@@ -213,12 +213,19 @@ public class LibraryStore {
         try {
             JSONArray a = new JSONArray();
             for (Song s : playlist) a.put(s.contentUri);
+            String cur = (index >= 0 && index < playlist.size()) ? playlist.get(index).contentUri : "";
             p(c).edit()
                     .putString("last_uris", a.toString())
                     .putInt("last_index", index)
                     .putInt("last_pos", posMs)
+                    .putString("last_cur", cur)
                     .apply();
         } catch (Throwable ignored) {}
+    }
+
+    /** the uri of the song that was playing, so the restore does not depend on index arithmetic */
+    public static String getLastUri(Context c) {
+        try { return p(c).getString("last_cur", ""); } catch (Throwable t) { return ""; }
     }
 
     // returns null if nothing saved
