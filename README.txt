@@ -1,20 +1,22 @@
-Nagham (نغم) - offline Android music player
-package: com.instinct.nagham
-version: 2.41 (versionCode 52)
-signing cert SHA-256: 3269a0308e40a58bcf106c348d2254ff470926cab2153690d0e23ba2dd1601b2
+نغم (Nagham) — مشغّل موسيقى أوفلاين لأندرويد
+==========================================
+الإصدار 2.42 (versionCode 53)
 
-This archive contains SOURCE ONLY. No keystore, no signing password, no password file.
+الملفات:
+  source/            الكود الكامل (جافا + XML)، من غير أي مفتاح توقيع.
+  source/build.sh    سكربت البناء.
 
-Build (no Gradle needed; plain javac + d8 + aapt2 from build-tools 34.0.0, JDK 17):
-  1. export JAVA_HOME=<jdk17>; export PATH=$JAVA_HOME/bin:<build-tools>/34.0.0:$PATH
-  2. export ANDROID_JAR=<platforms>/android-34/android.jar
-  3. export KS_FILE=/path/to/your.keystore KS_PASS=<your pass> KS_ALIAS=<your alias>
-  4. ./build.sh    -> build/nagham-signed.apk
+البناء:
+  1. JDK 17 و Android SDK (platform android-34، build-tools 34.0.0).
+  2. مفتاح توقيع خاص بيك، alias اسمه nagham:
+       export KS_FILE=/path/to/your.keystore
+       export KS_PASS='...'
+       ./build.sh
+  3. الناتج: build/nagham-signed.apk
 
-Player page in this build:
-- "Aa" in the header cycles the lyric zoom (normal / larger / largest), animated over 220 ms;
-  pinch and double-tap do the same. The cover shrinks and rises while the words grow.
-- The volume pill shows the level (e.g. 64٪); pressing it opens the fader and hides the pill so
-  the level is only shown once, and it returns when the fader closes.
+ملاحظة مهمة: التحديثات لازم تتوقّع بنفس المفتاح اللي اتوقّع بيه
+الإصدار المثبّت على الموبايل، وإلا أندرويد هيرفض التحديث.
+مفيش أي مفتاح ولا كلمة سر في الأرشيف ده، ومقصود كده.
 
-The in-app updater reads the public release feed of github.com/SAMEHGOBA/nagham.
+مكتبة التصدير (src/exportkit) هي مكتبة التصدير بالقائمة المسموح بيها،
+مش مني، ومفيش فيها أي كود شبكة.

@@ -13,8 +13,6 @@ d8 --min-api 26 --lib "$ANDROID_JAR" --output build/dex $(find build/classes -na
 cp build/nagham-unsigned.apk build/nagham-dex.apk
 cd build/dex && zip -q ../nagham-dex.apk classes*.dex && cd ../..
 zipalign -f 4 build/nagham-dex.apk build/nagham-aligned.apk
-# sign with YOUR key (same key = in-place update over an installed copy)
 apksigner sign --ks "${KS_FILE:-nagham.keystore}" --ks-pass "env:KS_PASS" \
-  --key-pass "env:KS_PASS" ${KS_ALIAS:+--ks-key-alias "$KS_ALIAS"} \
-  --out build/nagham-signed.apk build/nagham-aligned.apk
+  --key-pass "env:KS_PASS" --out build/nagham-signed.apk build/nagham-aligned.apk
 apksigner verify build/nagham-signed.apk && echo OK: build/nagham-signed.apk

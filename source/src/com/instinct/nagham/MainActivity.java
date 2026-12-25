@@ -760,6 +760,70 @@ public class MainActivity extends Activity {
         Updater.check(this, false);
     }
 
+    private static final int REQ_FULL_EXPORT = 34;
+
+    /** the warning first, then the system file picker: never a fixed path */
+    private void confirmFullExport() {
+        new AlertDialog.Builder(this)
+                .setTitle("إيه اللي يتصدّر مع الإعدادات؟")
+                .setMessage("بيتصدّر بس اللي في القايمة دي:\n"
+                        + "• التطبيق نفسه (ملف APK).\n"
+                        + "• إعداداتك من القايمة المسموح بيها بس.\n"
+                        + "• قوايم التشغيل اللي عملتها.\n"
+                        + "• المفضلة وسجل التشغيل.\n"
+                        + "• قائمة الانتظار اللي واقفة دلوقتي.\n\n"
+                        + "مش بيتصدّر: مسارات المجلدات اللي على جهازك، ولا صور الأغلفة المخصصة، "
+                        + "ولا الكلمات اللي كتبتها بإيدك، ولا أي حاجة شبه كلمة سر.")
+                .setPositiveButton("اختار مكان الحفظ", (d, w) -> startFullExport())
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    private void startFullExport() {
+        String vn = "";
+        try { vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Throwable ignored) {}
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/zip")
+                .putExtra(Intent.EXTRA_TITLE, "nagham-" + vn + "-export.zip");
+        try {
+            startActivityForResult(i, REQ_FULL_EXPORT);
+        } catch (Throwable t) {
+            Toast.makeText(this, "مفيش تطبيق على الجهاز بيحفظ ملفات", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void writeFullExport(final android.net.Uri uri) {
+        Toast.makeText(this, "بيجهّز الملف...", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String err = null;
+            int applied = 0, refused = 0;
+            try {
+                exportkit.Counts counts = NaghamExport.writeTo(this, uri);
+                applied = counts.applied;
+                refused = counts.refused();
+            } catch (Throwable t) {
+                err = String.valueOf(t.getMessage());
+            }
+            final String e = err;
+            final int a = applied, r = refused;
+            runOnUiThread(() -> {
+                if (e != null) {
+                    Toast.makeText(this, "مقدرتش أحفظ الملف: " + e, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                new AlertDialog.Builder(this)
+                        .setTitle("اتحفظ الملف")
+                        .setMessage("الملف فيه: التطبيق نفسه، و" + a + " إعداد، وقوايم التشغيل، "
+                                + "والمفضلة، وسجل التشغيل، وقائمة الانتظار.\n"
+                                + "اتجاهل " + r + " حقل مش بيتنقل.\n\n"
+                                + "الملف غير مشفّر. احفظه في مكان آمن.")
+                        .setPositiveButton("تم", null)
+                        .show();
+            });
+        }).start();
+    }
+
     private void wireBrowseChips() {
         View aa = findViewById(R.id.chip_album_artist);
         if (aa != null) aa.setOnClickListener(v -> {
@@ -2289,6 +2353,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_FULL_EXPORT && res == RESULT_OK && data != null && data.getData() != null) {
+            writeFullExport(data.getData());
+            return;
+        }
         if (req == REQ_BACKUP_SAVE && res == RESULT_OK && data != null && data.getData() != null) {
             writeBackupTo(data.getData());
             return;
@@ -2336,7 +2404,7 @@ public class MainActivity extends Activity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("نغم")
-                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.41\n\n" +
+                .setMessage("مشغّل موسيقى أوفلاين.\nالإصدار 2.42\n\n" +
                         "• أقسام: مجلدات، مضاف حديثًا، مفضلة، الأكثر والأقل تشغيلًا، قوائم تشغيل.\n" +
                         "• كلمات متزامنة مع ترجمة عربي.\n" +
                         "• مؤقت نوم، سرعة تشغيل، تكرار، عشوائي، معادل صوت.\n" +
@@ -3430,6 +3498,8 @@ public class MainActivity extends Activity {
         // ---------- about ----------
         stSection(box, "عن التطبيق");
         LinearLayout c7 = stCardBox();
+        stAction(c7, "تصدير نسخة كاملة",
+                "ملف واحد فيه التطبيق وإعداداتك وقوايمك ومفضلتك وسجل التشغيل", this::confirmFullExport);
         stAction(c7, "تحقق من التحديثات", "بيسأل GitHub لو فيه إصدار أحدث", this::manualUpdateCheck);
         stAction(c7, "عن نغم", "الإصدار والتصميم والحقوق", this::showAbout);
         box.addView(c7);
